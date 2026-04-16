@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💖 Quiz para o meu amorzinho</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --rose:       #ff6b9d;
+      --rose-dark:  #e84d80;
+      --rose-light: #ffb3cc;
+      --blush:      #fff0f5;
+      --cream:      #fffaf9;
+      --red-heart:  #e8294b;
+      --lavender:   #f3e8ff;
+      --purple:     #c77dff;
+      --text-dark:  #3d1a2e;
+      --text-mid:   #7a3f5a;
+      --white:      #ffffff;
+      --shadow:     0 8px 32px rgba(255, 107, 157, 0.25);
+      --shadow-sm:  0 4px 16px rgba(255, 107, 157, 0.15);
+      --radius:     20px;
+      --radius-sm:  12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe0ec 0%, #ffd6f5 35%, #ffe8d6 70%, #ffeaf2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px;
+    }
+    .bg-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bh {
+      position: absolute;
+      font-size: clamp(16px, 3vw, 32px);
+      opacity: 0.18;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.18; }
+      90%  { opacity: 0.18; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+    #app {
+      width: 100%;
+      max-width: 640px;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--rose-light), var(--rose), var(--purple));
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    #screen-start { text-align: center; animation: fadeIn 0.6s ease; }
+
+    .start-emoji { font-size: 80px; display: block; margin-bottom: 16px; animation: heartbeat 1.2s ease-in-out infinite; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      30%       { transform: scale(1.15); }
+      60%       { transform: scale(1.05); }
+    }
+
+    .start-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(28px, 6vw, 44px);
+      color: var(--rose-dark);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .start-subtitle {
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(18px, 4vw, 24px);
+      color: var(--text-mid);
+      margin-bottom: 24px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .start-desc {
+      font-size: 15px;
+      color: var(--text-mid);
+      line-height: 1.7;
+      margin-bottom: 36px;
+      background: var(--blush);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 36px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: var(--white);
+      box-shadow: 0 6px 20px rgba(232, 77, 128, 0.4);
+    }
+    .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(232, 77, 128, 0.5); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-next {
+      background: linear-gradient(135deg, #c77dff, #9b5de5);
+      color: var(--white);
+      box-shadow: 0 6px 20px rgba(155, 93, 229, 0.35);
+      margin-top: 24px;
+      display: none;
+    }
+    .btn-next.visible { display: inline-flex; }
+    .btn-next:hover  { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(155, 93, 229, 0.45); }
+
+    .btn-restart {
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: var(--white);
+      box-shadow: 0 6px 20px rgba(232, 77, 128, 0.4);
+    }
+    .btn-restart:hover { transform: translateY(-2px); }
+    #screen-quiz { display: none; animation: fadeIn 0.5s ease; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .progress-bar-bg {
+      flex: 1;
+      height: 10px;
+      background: #f0d6e8;
+      border-radius: 50px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--rose-light), var(--rose));
+      border-radius: 50px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-label { font-size: 13px; font-weight: 700; color: var(--rose-dark); white-space: nowrap; }
+    .q-number {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 15px;
+      color: var(--text-mid);
+      margin-bottom: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .q-text {
+      font-size: clamp(18px, 4vw, 22px);
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.45;
+      margin-bottom: 28px;
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      border: 2px solid #f0d6e8;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      background: var(--cream);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+    .option:hover:not(.disabled) {
+      border-color: var(--rose);
+      background: var(--blush);
+      transform: translateX(4px);
+    }
+    .option.disabled { cursor: default; pointer-events: none; }
+    .option.correct {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+    .option.wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #dc2626;
+    }
+    .option.reveal {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #15803d;
+      animation: pulse-green 0.5s ease;
+    }
+    @keyframes pulse-green {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    .opt-letter {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose-light), var(--rose));
+      color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .option.correct .opt-letter { background: linear-gradient(135deg, #86efac, #22c55e); }
+    .option.wrong   .opt-letter { background: linear-gradient(135deg, #fca5a5, #ef4444); }
+    .option.reveal  .opt-letter { background: linear-gradient(135deg, #86efac, #22c55e); }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 700;
+      display: none;
+      animation: slideUp 0.35s ease;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok  { background: #f0fdf4; color: #15803d; border-left: 4px solid #22c55e; }
+    .feedback.err { background: #fef2f2; color: #dc2626; border-left: 4px solid #ef4444; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .score-badge {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: var(--white);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+    #screen-result { display: none; text-align: center; animation: fadeIn 0.6s ease; }
+
+    .result-emoji { font-size: 90px; display: block; margin-bottom: 12px; animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .result-score {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(48px, 12vw, 72px);
+      color: var(--rose-dark);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .result-score span { color: var(--text-mid); font-size: 0.5em; }
+
+    .result-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(22px, 5vw, 32px);
+      color: var(--rose-dark);
+      margin: 12px 0 8px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .result-msg {
+      font-size: 16px;
+      color: var(--text-mid);
+      line-height: 1.7;
+      margin-bottom: 32px;
+      background: var(--blush);
+      border-radius: var(--radius-sm);
+      padding: 18px 22px;
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 999;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .slide-out {
+      animation: slideOut 0.35s ease forwards;
+    }
+    @keyframes slideOut {
+      to { opacity: 0; transform: translateX(-30px); }
+    }
+    @media (max-width: 480px) {
+      .card { padding: 30px 22px; }
+      .btn  { padding: 14px 28px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div id="app">
+
+  <div class="card" id="screen-start">
+    <span class="start-emoji">💖</span>
+    <h1 class="start-title">Quiz para o meu amorzinho</h1>
+    <p class="start-subtitle">Será que você lembra de tudo? 🥰</p>
+    <div class="start-desc">
+      Oii macaquinha. 💌 Preparei <strong>25 perguntinhas</strong> sobre eu e nós e ESPERO que você saiba responder todas.<br/>
+      Sem roubar em, você é dessas. Vamo ver se você é top mesmo <br/>
+      <small style="opacity:0.7">🕐 Vai levar uns 10 minutinhos</small>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">
+      Começar Quiz 💖
+    </button>
+  </div>
+
+  <div class="card" id="screen-quiz">
+    <div class="score-badge" id="scoreBadge">⭐ 0 / 0</div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">0 / 25</span>
+    </div>
+
+    <div class="q-number" id="qNumber">Pergunta 1 de 25</div>
+
+    <div class="q-text" id="qText"></div>
+
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div style="text-align:center">
+      <button class="btn btn-next" id="btnNext" onclick="nextQuestion()">
+        Próxima ➜
+      </button>
+    </div>
+  </div>
+
+  <div class="card" id="screen-result">
+    <span class="result-emoji" id="resultEmoji">🏆</span>
+    <div class="result-score" id="resultScore">0<span>/25</span></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="btn btn-restart" onclick="restartQuiz()">Jogar de novo 🔄</button>
+  </div>
+
+</div>
+
+
+<script>
+const QUESTIONS = [
+  {
+    question: "📍 Onde foi o primeiro lugar que nos encontramos?",
+    options: ["Shopping", "Rodoviaria", "Minha casa", "Roblox"],
+    correct: 3,
+    feedback: "Era no roblox mané. Entregamos muitas pizzas juntos no Brookhaven🍕"
+  },
+  {
+    question: "💬 Quem mandou mensagem primeiro?",
+    options: ["Eu", "Você macaquinha", "Foi simultâneo", "Nem lembro mais"],
+    correct: 1,
+    feedback: "Foi mozinho de sousa atacante. Vem sempre aqui bb?"
+  },
+  {
+    question: "📅 Em que mês começamos a CONVERSAR?",
+    options: ["Outubro", "Setembro", "Novembro", "Agosto"],
+    correct: 1,
+    feedback: "Foi Setembro uns dias antes do seu aniversário🥳"
+  },
+  {
+    question: "💋 Onde foi que nos beijamos pela primeira vez?",
+    options: ["No cinema", "Na minha casa", "Na rodoviaria", "No minecraft"],
+    correct: 2,
+    feedback: "Foi na rodoviaria eeem. Logo quando você estava indo embora, me deu um beijinho❤️"
+  },
+  {
+    question: "⚽ Qual esporte eu praticava na minha epoca de não sedentario?",
+    options: ["Futzinho dos crias", "Basquete de bandido", "Volei de bixa", "Sempre fui sedentario"],
+    correct: 1,
+    feedback: "O pai acertava umas bola de 3 que era sensacional, infelizmente a vida me nerfou🏀"
+  },
+  {
+    question: "🍕 Qual é a minha comida favorita?",
+    options: ["Pizza com borda", "Burgão", "Arroz com bife", "PEXE"],
+    correct: 2,
+    feedback: "Essa não era tão obvia mas eu troco muita coisa por um arroz com um bife com gordurinha viu🥩"
+  },
+  {
+    question: "🐾 Qual é o meu animal favorito?",
+    options: ["Gato siâmes", "Cachorro salsicha", "Galo", "Priquito"],
+    correct: 2,
+    feedback: "Se não ficou claro ate hoje que eu tenho hiperfoco em galo, eu ja não sei mais como demonstrar🐓"
+  },
+  {
+    question: "🎬 Qual é o meu filme favorito?",
+    options: ["Guerra mundial Z", "Não curto filme", "Gigantes de aço", "Fuga das galinhas"],
+    correct: 2,
+    feedback: "Eu assisti esse filme internado no hospital e nunca vou esquecer. O GOAT DO CINEMA🤖"
+  },
+  {
+    question: "🎵 Qual é o artista que mais admiro no ramo da musica?",
+    options: ["Pecaos", "Sabrina Carpenter", "Nenhum, nunca idolatro artista", "Crazy Frog"],
+    correct: 2,
+    feedback: "Essa é a diferença de um fã para um fanboy"
+  },
+  {
+    question: "🗓️ Qual a data exata do dia que nos vimos pessoalmente pela primeira vez?",
+    options: ["22/04/2023", "21/04/2023", "24/03/2023", "20/03/2023"],
+    correct: 0,
+    feedback: "Foi dias antes do aniversário do Guilherme hehe❤️"
+  },
+  {
+    question: "☕ O que prefiro beber de manhã?",
+    options: ["Rastro de lesma rs", "Cerveja", "Coca gelada", "Água"],
+    correct: 3,
+    feedback: "Poderia facilmente ser o rastro de lesma mas uma aguinha gelada é goat🫗"
+  },
+  {
+    question: "🎮 Qual é o meu hobbie favorito?",
+    options: ["Jogar", "Ver coisas no Youtube", "Dormir", "Programar"],
+    correct: 0,
+    feedback: "Um pouco obvia ne, sempre que posso to ligando o PC pra jogar qualquer coisa"
+  },
+  {
+    question: "😤 O que mais me tira do serio no dia a dia?",
+    options: ["Mozinho da silva", "Desorganização", "Pessoas lentas", "Eu tentar algo e não der certo de jeito nenhum"],
+    correct: 2,
+    feedback: "Se quiser me deixar puto é so colocar um grupo de 3 pessoas empacando o caminho sem se importar com nada😡"
+  },
+  {
+    question: "🗓️ Qual a data exata do nosso aniversario de namoro?",
+    options: ["07/10/2019", "17/10/2019", "17/11/2019", "07/11/2019"],
+    correct: 0,
+    feedback: "Inacreditavel que você conseguiu errar essa questão serio"
+  },
+  {
+    question: "😊 Qual seu nivel de revolta por saber que você realmente não errou a pergunta anterior?",
+    options: ["To bem", "Você é macaco", "Não", "Hm"],
+    correct: 1,
+    feedback: "É eu imaginei que você colocaria essa"
+  },
+  {
+    question: "🧠 Qual é a minha area de dominância?",
+    options: ["Programação", "Hardware", "Matemática", "Sexologia"],
+    correct: 0,
+    feedback: "Sim sou um garoto de programa, esse é meu domínio"
+  },
+  {
+    question: "🌍 Qual é o país do mundo que mais quero conhecer?",
+    options: ["Russia", "Japão", "China", "Inglaterra"],
+    correct: 3,
+    feedback: "Caso você não saiba eu adoro a cultura inglesa e principalmente sou fascinado dos estádios e times de futebol de lá 🗺️"
+  },
+  {
+    question: "😂 Qual tipo de humor eu mais curto?",
+    options: ["Piadas woke", "Meme sem sentido", "Humor de velho", "Humor nonsense"],
+    correct: 3,
+    feedback: "Se o meme é absurdo eu gosto kkkkkkkkkkkkkk"
+  },
+  {
+    question: "🚗 Qual é o carro que eu sonho em ter um dia?",
+    options: ["Toyota Supra", "Nissan Skyline GTR R32", "BYD Mini Dolphin", "BMW M3 GTR"],
+    correct: 3,
+    feedback: "Um dia vou andar num desses eu to te falando"
+  },
+  {
+    question: "🎈 Pra qual lugar eu gosto mais de sair?",
+    options: ["Estádio", "Shopping", "Ficar em casa", "Parques com adrenalina"],
+    correct: 2,
+    feedback: "Não vou mentir mas adoro ficar em casa quietinho so aproveitando meu cafofo 🏠"
+  },
+  {
+    question: "🧩 Qual palavra melhor me descreve?",
+    options: ["Galo", "Corinthians", "Despreocupação", "Peitos"],
+    correct: 1,
+    feedback: "Essa não tem explicação"
+  },
+  {
+    question: "💑 O que mais gosto em você?",
+    options: ["Seu sorriso lindo", "Sua olhinhos brilhantes", "Seu jeitinho que cuida de mim", "Tudo e muito mais(peitos)"],
+    correct: 3,
+    feedback: "Tudo, amo você inteirinha😘😘😘"
+  },
+  {
+    question: "🗣️ Qual frase eu mais falo?",
+    options: ["Oh meu deus o que eu fiz", "Ok chefe", "Make a poop now", "Quero cagar"],
+    correct: 1,
+    feedback: "Abrir lata monste"
+  },
+  {
+    question: "🌟 Qual é o nosso lugar favorito juntos?",
+    options: ["PEXE", "Rolezinho no shopping", "Em casa de amorzinhos", "Show do jão"],
+    correct: 2,
+    feedback: "Adoro ficar em casa com mozinho de sousa so dormindo e rindo❤️"
+  },
+  {
+    question: "❤️ Qual foi o primeiro presente que você me deu?",
+    options: ["Caneca do corinthians", "Roupinha em jogo online", "Caneca e copo de coraçãozinho", "Me deu dor de cabeça"],
+    correct: 1,
+    feedback: "A primeira coisa que você me deu foi a skin da Benedetta no lançamento dela no mobile legends. Te amo gata❤️"
+  }
+];
+
+const RESULT_MESSAGES = [
+  {
+    min: 0, max: 8,
+    emoji: "😤",
+    title: "Meu deus você não me merece",
+    msg: "De verdade eu nem sei o que colocar de resposta pra 8 acertos pra menos, tudo que você merece de mim é nada sua corta corações odiadora de relacionamentos💔"
+  },
+  {
+    min: 9, max: 14,
+    emoji: "🤔",
+    title: "Hm, bem meia boca pro meu gosto",
+    msg: "Olha, não foi o que eu esperava mas ta valendo ne(Vamos conversar)🤨"
+  },
+  {
+    min: 15, max: 19,
+    emoji: "😍",
+    title: "Que top amorzinho, foi quase",
+    msg: "Muito top amorzinho, você conhece muito bem a nossa historia. Mas poderia ser melhor ne covenhamos"
+  },
+  {
+    min: 20, max: 24,
+    emoji: "❤️",
+    title: "Você é demaaais macaquinha",
+    msg: "Estou muito orgulhoso de você meu amorzinho, acertou QUASE todas. Te amo demaaais da conta bebe, mas o que será que acontece quando você acerta as 25?"
+  },
+
+  {
+    min: 25, max: 25,
+    emoji: "🏆",
+    title: "Na verdade não acontece nada",
+    msg: "É isso mesmo que você ouviu gostosa, se você tiver acertado as 25 é porque você roubou ou fez de novo. Tchau gracinha da bunda comicamente enorme e dos peitos suculentos"
+  }
+];
+
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+
+function playCorrect() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.12); 
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.35);
+      osc.start(ctx.currentTime + i * 0.12);
+      osc.stop(ctx.currentTime + i * 0.12 + 0.35);
+    });
+  } catch(e) {}
+}
+const FART_SOUND_B64 = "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+jrHpkeWKNCcPot58jc4WKRMxrWWfGtpsLamv5r2eh1yWiXKVK8p7d/+nv8xaWVsaoN1NhIQAAStTdEIiMIAmQIa14k0jGwwkLajQVDZMwJQZa1M7SEIx9c5EEmra6cntatXWrTonXJIIgdLNCsDUVN+VWtiRVVrUk2CgFgFgbD1GmlB9lC1lezfwVtao21sLMULHMULILCwsLNNRDDRVSRUVNyRU1hYWcVtVVai1aa+CmkWSgv/wKym4N6K5HG3EmUVEQAC7JiA3C4hC6LDGPPkpYkUw4skmmXFMyCq7OWCLIVBFlWlxTypIAIjXQ0qhv/7cGT2gPS3VtRrD0L4AAANIAAAARK5WU9MMNhoAAA0gAAABNUUkp0MpNRis8ERsIkRMTFSVDyJ6FkqQZlQUcyMBoCwVEtzVioClSpENB3fUWywvUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVY42QAAQASgoBq5cACEaxWUnv//+SUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3Bk6oD0ZU1T+wxDygAADSAAAAEMYKUVrCRtwAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sQZOgP8KYFRdmMYAAAAA0gAAABAAAB/gAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xBk3Y/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==";
+
+const fartAudio = new Audio("data:audio/mpeg;base64," + FART_SOUND_B64);
+fartAudio.volume = 0.18; 
+fartAudio.load(); 
+
+function playWrong() {
+  try {
+    fartAudio.currentTime = 0; 
+    fartAudio.play();
+  } catch(e) {}
+}
+
+let pianoCtx = null;
+let pianoMasterGain = null;
+let pianoRunning = false;
+let pianoTimeout = null;
+
+const PIANO_MELODY = [
+  [349.23, 0.5], [392.00, 0.5], [440.00, 0.5], [523.25, 0.5],
+  [493.88, 0.75],[440.00, 0.25],[392.00, 0.5], [349.23, 0.5],
+  [329.63, 0.5], [349.23, 0.5], [392.00, 0.5], [440.00, 0.5],
+  [523.25, 1.0], [392.00, 0.5], [349.23, 0.5],
+  [293.66, 0.5], [329.63, 0.5], [349.23, 0.5], [392.00, 0.5],
+  [440.00, 0.75],[392.00, 0.25],[349.23, 0.5], [329.63, 0.5],
+  [293.66, 0.5], [349.23, 0.5], [392.00, 0.5], [440.00, 0.5],
+  [349.23, 1.5], [0, 0.5]
+];
+
+const PIANO_CHORDS = [
+  [174.61, 220.00], 
+  [196.00, 246.94], 
+  [164.81, 207.65],
+  [174.61, 220.00], 
+];
+
+function playPianoNote(freq, startTime, duration, gainNode) {
+  if (freq === 0) return;
+  const osc = pianoCtx.createOscillator();
+  const env = pianoCtx.createGain();
+  osc.connect(env);
+  env.connect(gainNode);
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  env.gain.setValueAtTime(0, startTime);
+  env.gain.linearRampToValueAtTime(1, startTime + 0.02);
+  env.gain.exponentialRampToValueAtTime(0.3, startTime + duration * 0.4);
+  env.gain.exponentialRampToValueAtTime(0.001, startTime + duration + 0.1);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.15);
+}
+
+function schedulePianoLoop() {
+  if (!pianoRunning || !pianoCtx) return;
+
+  const now = pianoCtx.currentTime;
+  let t = now;
+
+  PIANO_MELODY.forEach(([freq, dur]) => {
+    playPianoNote(freq, t, dur * 0.52, pianoMasterGain);
+    t += dur * 0.52;
+  });
+
+  const chordGain = pianoCtx.createGain();
+  chordGain.gain.value = 0.3;
+  chordGain.connect(pianoMasterGain);
+  let ct = now;
+  PIANO_CHORDS.forEach(([f1, f2]) => {
+    [f1, f2].forEach(f => {
+      playPianoNote(f, ct, 1.9, chordGain);
+    });
+    ct += 2.08;
+  });
+
+  const loopDuration = PIANO_MELODY.reduce((s, [,d]) => s + d * 0.52, 0);
+  pianoTimeout = setTimeout(schedulePianoLoop, (loopDuration - 0.3) * 1000);
+}
+
+function startPianoMusic() {
+  if (pianoRunning) return;
+  try {
+    pianoCtx = new (window.AudioContext || window.webkitAudioContext)();
+    pianoMasterGain = pianoCtx.createGain();
+    pianoMasterGain.gain.value = 0.08; 
+    pianoMasterGain.connect(pianoCtx.destination);
+    pianoRunning = true;
+    schedulePianoLoop();
+  } catch(e) {}
+}
+
+function stopPianoMusic() {
+  pianoRunning = false;
+  if (pianoTimeout) clearTimeout(pianoTimeout);
+  if (pianoCtx) {
+    try {
+      if (pianoMasterGain) {
+        pianoMasterGain.gain.linearRampToValueAtTime(0, pianoCtx.currentTime + 1.5);
+      }
+      setTimeout(() => { try { pianoCtx.close(); } catch(e){} pianoCtx = null; }, 1600);
+    } catch(e) {}
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#ff6b9d','#c77dff','#ffd166','#06d6a0','#ff6b6b','#ffa8c5'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left: ${Math.random()*100}vw;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6 + Math.random()*8}px;
+      height: ${6 + Math.random()*8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${1.5 + Math.random()*2}s;
+      animation-delay: ${Math.random()*0.5}s;
+    `;
+    document.body.appendChild(p);
+    p.addEventListener('animationend', () => p.remove());
+  }
+}
+
+function createBgHearts() {
+  const wrap = document.getElementById('bgHearts');
+  const emojis = ['💕','💗','💓','💖','🌸','✨','💝','🌺'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'bh';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.cssText = `
+      left: ${Math.random() * 100}%;
+      font-size: ${16 + Math.random() * 24}px;
+      animation-duration: ${8 + Math.random() * 14}s;
+      animation-delay: ${-Math.random() * 14}s;
+    `;
+    wrap.appendChild(el);
+  }
+}
+createBgHearts();
+
+function startQuiz() {
+  currentIndex = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('screen-start').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  startPianoMusic(); 
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = QUESTIONS[currentIndex];
+  const total = QUESTIONS.length;
+
+  const pct = (currentIndex / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${currentIndex} / ${total}`;
+  document.getElementById('scoreBadge').textContent = `⭐ ${score} / ${currentIndex}`;
+
+  document.getElementById('qNumber').textContent = `Pergunta ${currentIndex + 1} de ${total}`;
+  document.getElementById('qText').textContent = q.question;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('div');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(idx);
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('btnNext').classList.remove('visible');
+}
+
+function selectAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[currentIndex];
+  const options = document.querySelectorAll('.option');
+  const fb = document.getElementById('feedback');
+
+  options.forEach(o => o.classList.add('disabled'));
+
+  if (chosen === q.correct) {
+    options[chosen].classList.add('correct');
+    fb.className = 'feedback ok show';
+    fb.textContent = '✅ Acertou! ' + q.feedback;
+    score++;
+    playCorrect();
+    launchConfetti();
+  } else {
+    options[chosen].classList.add('wrong');
+    options[q.correct].classList.add('reveal');
+    fb.className = 'feedback err show';
+    fb.textContent = '❌ Errou! A resposta certa era: "' + q.options[q.correct] + '" – ' + q.feedback;
+    playWrong();
+  }
+
+  document.getElementById('scoreBadge').textContent = `⭐ ${score} / ${currentIndex + 1}`;
+
+  const btn = document.getElementById('btnNext');
+  btn.textContent = currentIndex + 1 < QUESTIONS.length ? 'Próxima ➜' : 'Ver resultado 🎊';
+  btn.classList.add('visible');
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= QUESTIONS.length) {
+    showResult();
+    return;
+  }
+
+  const quizCard = document.getElementById('screen-quiz');
+  quizCard.classList.add('slide-out');
+  setTimeout(() => {
+    quizCard.classList.remove('slide-out');
+    loadQuestion();
+  }, 350);
+}
+
+function showResult() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  stopPianoMusic(); 
+  const res = document.getElementById('screen-result');
+  res.style.display = 'block';
+
+  const total = QUESTIONS.length;
+  document.getElementById('resultScore').innerHTML = `${score}<span>/${total}</span>`;
+
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = `${total} / ${total}`;
+
+  const msg = RESULT_MESSAGES.find(m => score >= m.min && score <= m.max);
+  document.getElementById('resultEmoji').textContent  = msg.emoji;
+  document.getElementById('resultTitle').textContent  = msg.title;
+  document.getElementById('resultMsg').textContent    = msg.msg;
+
+  if (score >= 20) {
+    launchConfetti();
+    setTimeout(launchConfetti, 600);
+    playCorrect();
+  } else if (score >= 15) {
+    launchConfetti();
+    playCorrect();
+  }
+}
+
+function restartQuiz() {
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-start').style.display = 'block';
+}
+</script>
+</body>
+</html>
